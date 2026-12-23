@@ -18,7 +18,7 @@ The project builds two primary binaries:
 ## Installation
 
 ### Requirements
-- [Go](https://golang.org) 1.26.1 or newer.
+- [Go](https://golang.org) 1.26.12 or newer.
 
 ### Build from Source
 ```bash
