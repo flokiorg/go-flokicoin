@@ -1,5 +1,5 @@
 ARG ARCH=amd64
-FROM golang:1.26.8 AS builder
+FROM golang:1.26.12 AS builder
 
 ARG ARCH
 

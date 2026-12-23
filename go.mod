@@ -1,6 +1,6 @@
 module github.com/flokiorg/go-flokicoin
 
-go 1.26.8
+go 1.26.12
 
 require (
 	github.com/aead/siphash v1.0.1
