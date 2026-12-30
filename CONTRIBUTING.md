@@ -11,7 +11,7 @@ merges happen there; the GitHub copy is a read-only mirror of `main` and takes n
    `git push -u origin pr/<what-it-does>`. The first commit's message becomes its title.
 4. Update it after review with `git push`; the maintainers merge it on grasp, and GitHub follows.
 
-Questions go to the Flokicoin community's help channel.
+Questions go to #general in the Flokicoin community.
 
 ## Building and testing
 
