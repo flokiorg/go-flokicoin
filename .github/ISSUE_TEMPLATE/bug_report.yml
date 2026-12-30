@@ -5,6 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        Found a security hole? Write to security@flokicoin.org, never here.
+
         We read every report and fix what we can, but we can't answer here. Never post your seed or keys.
   - type: textarea
     id: description
