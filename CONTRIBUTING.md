@@ -2,16 +2,24 @@
 
 ## Sending a change
 
-This repository lives on Flokicoin's own git server, `grasp.flokicoin.org`. Pull requests, reviews and
-merges happen there; the GitHub copy is a read-only mirror of `main` and takes no pull requests.
+1. Fork [flokiorg/go-flokicoin](https://github.com/flokiorg/go-flokicoin) on GitHub, make your change on a branch, and open a pull request.
+2. A member brings it to Flokicoin's own git server, where we review and merge. Your commits keep your name.
+3. Within three days your pull request gets one answer, and it is closed with it:
+   - **It's in**, with a link to the commit. GitHub's copy of `main` shows it soon after.
+   - **It isn't**, with the reason and what would change that. To try again, open a new pull request.
 
-1. Install [ngit](https://ngit.dev) and log in with your Nostr key: `ngit login`.
-2. Clone: `git clone nostr://npub1lfwkfe3kt60wa3nqeysmwz3t7h7n3p0zpruqd7yzlqf500rnp68qxzkjuj/grasp.flokicoin.org/go-flokicoin`
-3. Work on a branch named `pr/<what-it-does>`, commit, then open the pull request:
-   `git push -u origin pr/<what-it-does>`. The first commit's message becomes its title.
-4. Update it after review with `git push`; the maintainers merge it on grasp, and GitHub follows.
+GitHub shows your pull request as closed, not merged, even when your change is in: the merge happens on our server.
+We can't write comments on GitHub, so please don't wait for questions there. Say in the pull request what the change does
+and why.
 
-Questions go to #general in the Flokicoin community.
+Found a bug you can't fix yourself? Use the [bug report form](https://github.com/flokiorg/go-flokicoin/issues/new/choose). We read every report and
+fix what we can, but we can't answer there. Never post your seed or keys.
+
+Have an idea for something new? Send it as a [FEP](https://github.com/flokiorg/feps#the-fep-process). Our community is on
+Nostr, and [the way in opens soon](https://docs.flokicoin.org/join).
+
+Members bring a pull request over as [feps describes](https://github.com/flokiorg/feps/blob/main/CONTRIBUTING.md#for-members-bringing-a-pull-request-over),
+with this repository's name in place of `feps`.
 
 ## Building and testing
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Propose a change
+    url: https://github.com/flokiorg/go-flokicoin/blob/main/CONTRIBUTING.md
+    about: Send it as a pull request. Each one gets an answer within three days.
+  - name: Join us
+    url: https://docs.flokicoin.org/join
+    about: Our community is on Nostr, the way in opens soon.
