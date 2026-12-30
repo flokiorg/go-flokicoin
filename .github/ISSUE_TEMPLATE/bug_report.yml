@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a problem with go-flokicoin
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We read every report and fix what we can, but we can't answer here. Never post your seed or keys.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run or call...
+        2. See error...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release or the commit you use.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating System
+      placeholder: e.g., Ubuntu 22.04, macOS Sonoma, Windows 11
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      description: Take out seeds, keys, passwords and macaroons first. Everyone can read this.
+      render: shell
