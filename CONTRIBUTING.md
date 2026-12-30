@@ -38,9 +38,9 @@ request.
 
 - Keep each change focused; split unrelated work into separate pull requests.
 - Add a `CHANGELOG.md` entry for anything that changes behaviour, under the
-  topmost `## [X.Y.Z]` heading in the matching `### Added` / `### Changed` /
-  `### Fixed` subsection. If the last release just shipped and no heading is
-  open yet, add one with the version the change warrants.
+  topmost heading in the matching `### Added` / `### Changed` / `### Fixed`
+  subsection. If the top heading is a released version, open `## [Unreleased]`
+  above it. Don't write a new version number there: merging one releases it.
 - Once your pull request has a number, append `(#N)` to the changelog bullets it
   introduces. The release notes are generated from that text, so a bullet
   without its reference loses the link back to the discussion.
@@ -62,18 +62,15 @@ That is deliberate: a development build should never be mistaken for a release.
 
 ## How releases are cut
 
-Releases are manual. `.github/workflows/release.yml` is `workflow_dispatch`-only
-and does the tagging itself:
+To release, rename the top heading of `CHANGELOG.md` from `## [Unreleased]` to
+`## [X.Y.Z]` in a pull request. Its merge to `main` starts
+`.github/workflows/release.yml`. If the top heading is `Unreleased`, or its version
+has a tag already, nothing is released.
 
-```sh
-gh workflow run release.yml --repo flokiorg/go-flokicoin
-```
-
-It resolves the version from the topmost `## [X.Y.Z]` heading in `CHANGELOG.md`
-(or from the optional `version` input, given as a bare number with no `v`),
-re-runs the build/vet/test gate, extracts that changelog section as the release
+The workflow re-runs the build/vet/test gate, extracts that changelog section as the release
 notes, creates and pushes the annotated `vX.Y.Z` tag, then publishes the
 `lokid` and `lokid-cli` binaries with GoReleaser.
 
 Do not create the tag by hand — the workflow creates it, and a manual tag would
-collide with the one it makes.
+collide with the one it makes. A tag never moves: if a release fails after its
+tag is pushed, the next one takes the next version number.
