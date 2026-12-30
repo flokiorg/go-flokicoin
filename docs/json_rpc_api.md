@@ -53,7 +53,7 @@ While the [standard API](#Methods) is stable, the
 [Websocket extension API](#WSExtMethods) should be considered a work in
 progress, incomplete, and susceptible to changes (both additions and removals).
 
-The original lokid JSON-RPC API documentation is available at [https://en.flokicoin.it/wiki/Original_Flokicoin_client/API_Calls_list](https://en.flokicoin.it/wiki/Original_Flokicoin_client/API_Calls_list)
+The documentation of the original Bitcoin JSON-RPC API, which lokid follows, is available at [https://en.bitcoin.it/wiki/Original_Bitcoin_client/API_Calls_list](https://en.bitcoin.it/wiki/Original_Bitcoin_client/API_Calls_list)
 
 <a name="HttpPostVsWebsockets" />
 
