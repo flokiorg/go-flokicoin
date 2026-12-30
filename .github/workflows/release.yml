@@ -1,6 +1,13 @@
 name: Release
 
 on:
+  # A merge to main that changes one of these releases the version on top of
+  # CHANGELOG.md, unless that is Unreleased or has its tag already.
+  push:
+    branches: [main]
+    paths:
+      - CHANGELOG.md
+      - .github/workflows/release.yml
   workflow_dispatch:
     inputs:
       version:
@@ -10,23 +17,91 @@ on:
         required: false
         type: string
 
+# One release at a time. A run that waits is not cancelled by one that runs.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 permissions:
-  contents: write
-  # Required to push the release image to ghcr.io.
-  packages: write
+  contents: read
 
 jobs:
-  release:
-    name: Release
+  # Decides, without any write access, whether there is something to release.
+  check:
+    name: Anything to release?
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+      version: ${{ steps.decide.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Compare the top CHANGELOG.md heading with the tags
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          # Nothing to do is fine after a merge. Started by hand, it's an error.
+          nothing() {
+            if [ "$EVENT" = "push" ]; then
+              echo "::notice::No release: $1"
+              echo "release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::$1"
+            exit 1
+          }
+
+          TOP=$(grep -m1 -oP '^## \[\K[^\]]+' CHANGELOG.md || true)
+          VERSION="${VERSION_INPUT:-$TOP}"
+          if [ -z "$VERSION" ]; then
+            echo "::error::CHANGELOG.md has no '## [X.Y.Z]' heading"
+            exit 1
+          fi
+          if [ "$VERSION" = "Unreleased" ]; then
+            nothing "the top CHANGELOG.md heading is Unreleased"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$VERSION' is not a version like 1.2.3"
+            exit 1
+          fi
+
+          # 0: the tag exists. 2: it doesn't. Anything else: no answer, so stop.
+          CODE=0
+          git ls-remote --exit-code origin "refs/tags/v$VERSION" > /dev/null || CODE=$?
+          if [ "$CODE" = "0" ]; then
+            nothing "v$VERSION has its tag already. A tag never moves: take the next version number"
+          fi
+          if [ "$CODE" != "2" ]; then
+            echo "::error::Could not read the tags (git ls-remote: $CODE)"
+            exit 1
+          fi
+
+          echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "To release: v$VERSION"
+
+  release:
+    name: Release
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # Required to push the release image to ghcr.io.
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
           cache: true
@@ -42,28 +117,13 @@ jobs:
       - name: Test
         run: go test -timeout 20m ./...
 
-      # No git event triggers a release on its own (workflow_dispatch only) and
       # GitHub never auto-generates the notes: they always come from
       # CHANGELOG.md, maintained by hand as part of normal development.
-      - name: Resolve version and notes from CHANGELOG.md
+      - name: Take the notes from CHANGELOG.md
         id: changelog
         env:
-          VERSION_INPUT: ${{ inputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
-          VERSION="$VERSION_INPUT"
-          if [ -z "$VERSION" ]; then
-            TOP_HEADING=$(grep -m1 -oP '^## \[\K[^\]]+' CHANGELOG.md || true)
-            if [ "$TOP_HEADING" = "Unreleased" ]; then
-              echo "::error::Topmost CHANGELOG.md heading is '## [Unreleased]' - rename it to the version being released (e.g. '## [0.26.2]') and commit that before running this workflow, or pass the version input explicitly"
-              exit 1
-            fi
-            VERSION="$TOP_HEADING"
-          fi
-          if [ -z "$VERSION" ]; then
-            echo "::error::Could not resolve a version: no version input given and no '## [X.Y.Z]' heading found in CHANGELOG.md"
-            exit 1
-          fi
-
           awk -v ver="$VERSION" '
             $0 ~ "^## \\[" ver "\\]" { found=1; next }
             found && /^## \[/ { exit }
@@ -91,12 +151,6 @@ jobs:
           git config user.name "$ACTOR"
           git config user.email "$ACTOR_EMAIL"
 
-          # Re-running a release (e.g. after a failed GoReleaser step) should
-          # replace the existing tag rather than fail, both locally and on the
-          # remote.
-          git tag -d "v$VERSION" 2>/dev/null || true
-          git push origin ":refs/tags/v$VERSION" 2>/dev/null || true
-
           # The tag's annotation is the same CHANGELOG.md section passed to
           # --release-notes below, so any tool that reads the tag message
           # instead still gets the real notes rather than a bare version string.
@@ -107,21 +161,21 @@ jobs:
           git push origin "v$VERSION"
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Set up QEMU
         # Needed to build the linux/arm64 image on an amd64 runner.
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
 
       - name: Log in to ghcr.io
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6
         with:
           # Pinned to the major matching .goreleaser.yaml's `version: 2`, so a
           # future GoReleaser release cannot change --release-notes behaviour
