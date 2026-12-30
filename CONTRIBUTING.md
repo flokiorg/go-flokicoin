@@ -15,6 +15,8 @@ and why.
 Found a bug you can't fix yourself? Use the [bug report form](https://github.com/flokiorg/go-flokicoin/issues/new/choose). We read every report and
 fix what we can, but we can't answer there. Never post your seed or keys.
 
+Found a security hole? Write to security@flokicoin.org, never here.
+
 Have an idea for something new? Send it as a [FEP](https://github.com/flokiorg/feps#the-fep-process). Our community is on
 Nostr, and [the way in opens soon](https://docs.flokicoin.org/join).
 
