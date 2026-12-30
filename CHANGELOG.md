@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.26.5]
+
+### Fixed
+
+- A light wallet with no saved peers finds its first node through the start
+  addresses again. It asked them for a filtered name, `x49.<address>`, which
+  neither answers; now it asks for the plain one.
+
+### Changed
+
+- `seed.flokicoin.org` is a start address of the main network, beside
+  `seed.fpool.net`. `dnsseed.myfloki.com` is out.
+
 ## [0.26.4]
 
 ### Fixed

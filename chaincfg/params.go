@@ -297,8 +297,9 @@ var MainNetParams = Params{
 	Net:         wire.MainNet,
 	DefaultPort: "15212",
 	DNSSeeds: []DNSSeed{
-		{"seed.fpool.net", true},
-		{"dnsseed.myfloki.com", true},
+		// Neither answers names with a service filter, such as x49.<host>.
+		{"seed.flokicoin.org", false},
+		{"seed.fpool.net", false},
 	},
 
 	// Chain parameters
